@@ -127,80 +127,87 @@ export default function Home() {
   return (
     <main className="min-h-screen bg-zinc-950">
       {/* Top nav */}
-      <header className="sticky top-0 z-20 border-b border-zinc-800/60 bg-zinc-950/80 backdrop-blur-md">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
+      <header className="sticky top-0 z-20 border-b border-zinc-800/40 bg-zinc-950/90 backdrop-blur-sm">
+        <div className="max-w-5xl mx-auto px-5 sm:px-8 h-14 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="w-7 h-7 rounded-lg bg-violet-600 flex items-center justify-center">
-              <svg className="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
+            <div className="w-6 h-6 rounded-md bg-violet-600 flex items-center justify-center shrink-0">
+              <svg className="w-3.5 h-3.5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M13 10V3L4 14h7v7l9-11h-7z" />
               </svg>
             </div>
-            <span className="font-semibold text-zinc-100 text-sm">Agency Launch Kit</span>
+            <span className="font-medium text-zinc-200 text-sm tracking-tight">Agency Launch Kit</span>
           </div>
 
           {appState !== "idle" && appState !== "error" && (
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-3">
               <StepBadge step={1} label="Market Research" active={appState === "searching"} done={agencies.length > 0} />
-              <div className="w-8 h-px bg-zinc-800" />
+              <div className="w-6 h-px bg-zinc-800" />
               <StepBadge step={2} label="Kit Generation" active={appState === "generating"} done={appState === "done"} />
             </div>
           )}
         </div>
       </header>
 
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 py-12">
+      <div className="max-w-5xl mx-auto px-5 sm:px-8">
         {/* Hero */}
-        <div className="text-center mb-14">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-violet-500/10 border border-violet-500/20 text-violet-400 text-xs font-medium mb-5">
-            <span className="w-1.5 h-1.5 rounded-full bg-violet-400" />
-            Powered by Claude + Live Web Search
-          </div>
+        <div className="relative pt-20 pb-16 text-center">
+          {/* Subtle background glow — restrained */}
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-80 bg-[radial-gradient(ellipse_60%_50%_at_50%_0%,rgba(109,40,217,0.07)_0%,transparent_100%)]" />
 
-          <h1 className="text-4xl sm:text-5xl font-bold text-zinc-50 mb-4 leading-tight tracking-tight">
-            Launch Your Agency<br />
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-violet-400 to-indigo-400">
-              in Any Niche
-            </span>
+          <h1 className="relative text-5xl sm:text-6xl font-bold tracking-tight text-zinc-50 leading-[1.08] mb-5 max-w-2xl mx-auto">
+            Build a Client Acquisition System for Any Niche
           </h1>
-          <p className="text-zinc-400 text-lg max-w-lg mx-auto mb-10 leading-relaxed">
-            Get real market data, a gap analysis, a ready-to-use offer, and a complete outreach sequence — all in minutes.
+
+          <p className="relative text-zinc-500 text-base sm:text-lg max-w-sm mx-auto leading-relaxed mb-12">
+            Enter a niche and get market research, competitive gaps, a positioned offer, and outreach assets — ready in minutes.
           </p>
 
-          <div className="flex flex-col sm:flex-row gap-3 max-w-xl mx-auto">
-            <input
-              type="text"
-              value={niche}
-              onChange={(e) => setNiche(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && handleGenerate()}
-              placeholder="e.g. dental practices, SaaS startups, e-commerce brands..."
-              disabled={isLoading}
-              className="flex-1 bg-zinc-900 border border-zinc-700 rounded-xl px-4 py-3.5 text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20 transition-all disabled:opacity-60"
-            />
-            <button
-              onClick={handleGenerate}
-              disabled={!niche.trim() || isLoading}
-              className="sm:shrink-0 px-6 py-3.5 bg-violet-600 hover:bg-violet-500 active:bg-violet-700 disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold rounded-xl transition-colors flex items-center justify-center gap-2"
-            >
-              {isLoading ? (
-                <>
-                  <Spinner />
-                  <span>Generating…</span>
-                </>
-              ) : (
-                "Generate Kit"
-              )}
-            </button>
-          </div>
+          {/* Action panel */}
+          <div className="relative max-w-xl mx-auto">
+            <div className="bg-zinc-900/60 border border-zinc-800/70 rounded-2xl p-4 sm:p-5 shadow-xl shadow-black/30">
+              <div className="flex flex-col sm:flex-row gap-2.5">
+                <input
+                  type="text"
+                  value={niche}
+                  onChange={(e) => setNiche(e.target.value)}
+                  onKeyDown={(e) => e.key === "Enter" && handleGenerate()}
+                  placeholder="Enter a niche (e.g. kitchen remodelers in Austin)"
+                  disabled={isLoading}
+                  className="flex-1 bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-3 text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-zinc-600 focus:ring-1 focus:ring-zinc-600/40 transition-all disabled:opacity-50"
+                />
+                <button
+                  onClick={handleGenerate}
+                  disabled={!niche.trim() || isLoading}
+                  className="sm:shrink-0 px-5 py-3 bg-violet-600 hover:bg-violet-500 active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed text-white text-sm font-medium rounded-xl transition-all flex items-center justify-center gap-2"
+                >
+                  {isLoading ? (
+                    <>
+                      <Spinner />
+                      <span>Working…</span>
+                    </>
+                  ) : (
+                    "Build My Launch Kit"
+                  )}
+                </button>
+              </div>
 
-          {(appState === "idle" || appState === "error") && (
-            <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 mt-6 text-xs text-zinc-600">
-              {["Real agency research", "Gap analysis", "Editable offer", "3 emails + cold call script"].map((f) => (
-                <span key={f} className="flex items-center gap-1.5">
-                  <span className="text-violet-500">✦</span> {f}
-                </span>
-              ))}
+              {(appState === "idle" || appState === "error") && (
+                <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 mt-4 pt-4 border-t border-zinc-800/60">
+                  {[
+                    "Competitor research from the market",
+                    "Offer positioning for the niche",
+                    "Outreach assets you can actually use",
+                    "Gap analysis and entry angle",
+                  ].map((f) => (
+                    <span key={f} className="flex items-center gap-1.5 text-[11px] text-zinc-600">
+                      <span className="w-1 h-1 rounded-full bg-violet-500/70 shrink-0" />
+                      {f}
+                    </span>
+                  ))}
+                </div>
+              )}
             </div>
-          )}
+          </div>
         </div>
 
         {/* Step 1: Searching */}

@@ -5,6 +5,24 @@ const client = new Anthropic({
   apiKey: process.env.ANTHROPIC_API_KEY,
 });
 
+function extractJsonObject(text: string): string | null {
+  const start = text.indexOf("{");
+  if (start === -1) return null;
+  let depth = 0;
+  let inString = false;
+  let escape = false;
+  for (let i = start; i < text.length; i++) {
+    const c = text[i];
+    if (escape) { escape = false; continue; }
+    if (c === "\\" && inString) { escape = true; continue; }
+    if (c === '"') { inString = !inString; continue; }
+    if (inString) continue;
+    if (c === "{") depth++;
+    if (c === "}") { depth--; if (depth === 0) return text.slice(start, i + 1); }
+  }
+  return null;
+}
+
 interface Agency {
   name: string;
   url: string;
@@ -31,7 +49,7 @@ export async function POST(req: NextRequest) {
       .join("\n");
 
     const response = await client.messages.create({
-      model: "claude-sonnet-4-20250514",
+      model: "claude-sonnet-4-6",
       max_tokens: 8192,
       system: `You are an expert agency consultant who helps entrepreneurs launch successful digital agencies. Given a niche and a list of real competitors with their weaknesses, you craft sharp positioning, compelling offers, and persuasive outreach sequences.
 
@@ -74,14 +92,14 @@ Based on their specific weaknesses and the market gaps you can identify, create:
 Return only the JSON object.`,
         },
       ],
-    });
+    }, { timeout: 120_000 });
 
     const textContent = response.content
       .filter((block) => block.type === "text")
       .map((block) => (block as { type: "text"; text: string }).text)
       .join("");
 
-    const jsonMatch = textContent.match(/\{[\s\S]*\}/);
+    const jsonMatch = extractJsonObject(textContent);
     if (!jsonMatch) {
       console.error("No JSON object found in response:", textContent);
       return NextResponse.json(
@@ -90,7 +108,7 @@ Return only the JSON object.`,
       );
     }
 
-    const kit = JSON.parse(jsonMatch[0]);
+    const kit = JSON.parse(jsonMatch);
     return NextResponse.json(kit);
   } catch (err) {
     console.error("Generate kit error:", err);
